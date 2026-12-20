@@ -154,11 +154,27 @@ def fmt_smart(val: float) -> str:
     return f"{val:,.2f}"
 
 
-data_dir = Path("data")
-csv_files = sorted(data_dir.glob("*.csv"))
+candidate_dirs = [
+    Path(__file__).resolve().parent / "data",
+    Path("data"),
+    Path("digital-marketing-dashboard/data"),
+]
+
+csv_files = []
+for d in candidate_dirs:
+  if d.exists():
+    found = sorted(d.glob("*.csv"))
+    if found:
+      csv_files = found
+      break
+
 if not csv_files:
-    st.error("File `.csv` belum ditemukan di folder `data/`.")
-    st.stop()
+  st.error(
+      "File `.csv` belum ditemukan di folder `data/`. Pastikan"
+      " `digital_marketing_dataset_30k.csv` sudah terunggah ke folder `data/`"
+      " di repository GitHub."
+  )
+  st.stop()
 
 raw_df = pd.read_csv(csv_files[0])
 raw_df.columns = [c.strip() for c in raw_df.columns]
